@@ -35,7 +35,7 @@ class tnpSample:
     def set_cut(self,cut):
         self.cut = cut
     
-    def set_mcTruth(self,truth = True):
+    def set_mcTruth(self,truth = False):
         self.mcTruth = truth
 
     def dump(self):

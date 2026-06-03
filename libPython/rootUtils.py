@@ -31,8 +31,8 @@ def makePassFailHistograms( sample, flag, bindef, var ):
         hFail[ib].Sumw2()
     
         cuts = bindef['bins'][ib]['cut']
-        if sample.mcTruth :
-            cuts = '%s && mcTrue==1' % cuts
+        # if sample.mcTruth :
+        #     cuts = '%s && mcTrue==1' % cuts
         if not sample.cut is None :
             cuts = '%s && %s' % (cuts,sample.cut)
 
@@ -109,10 +109,10 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         #bin1 = 1
         #bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 11
+        bin1 = 3
         bin2 = 70
         eP = -1.
-        eF = -1.
+        eF = -1.                      
         nP = hP.IntegralAndError(bin1,bin2,ctypes.c_double(eP))
         nF = hF.IntegralAndError(bin1,bin2,ctypes.c_double(eF))
 
@@ -126,7 +126,7 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
       #  bin1 = 1
       #  bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 11
+        bin1 = 3
         bin2 = 70
         eP = -1.
         eF = -1.
@@ -143,7 +143,7 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         #bin1 = 1
         #bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 11
+        bin1 = 3
         bin2 = 70
         eP = -1.
         eF = -1.

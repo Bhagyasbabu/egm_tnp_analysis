@@ -46,7 +46,7 @@ private:
   bool _useMinos;
   bool _fixSigmaFtoSigmaP;
   double _xFitMin,_xFitMax;
-  int _nBins = 10000;
+  int _nBins = 2000;
 };
 
 tnpFitter::tnpFitter(TFile *filein, std::string histname   ) : _useMinos(false),_fixSigmaFtoSigmaP(false) {
@@ -60,20 +60,20 @@ tnpFitter::tnpFitter(TFile *filein, std::string histname   ) : _useMinos(false),
   /// MC histos are done between 50-130 to do the convolution properly
   /// but when doing MC fit in 60-120, need to zero bins outside the range
   for( int ib = 0; ib <= hPass->GetXaxis()->GetNbins()+1; ib++ )
-   if(  hPass->GetXaxis()->GetBinCenter(ib) <= 60 || hPass->GetXaxis()->GetBinCenter(ib) >= 120 ) {
+   if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.6 ) {
      hPass->SetBinContent(ib,0);
      hFail->SetBinContent(ib,0);
    }
   
   _work = new RooWorkspace("w") ;
-  _work->factory("x[50,130]");
+  _work->factory("x[2.4,3.6]");
 
   RooDataHist rooPass("hPass","hPass",*_work->var("x"),hPass);
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),hFail);
   _work->import(rooPass) ;
   _work->import(rooFail) ;
-  _xFitMin = 60;
-  _xFitMax = 120;
+  _xFitMin = 2.4;
+  _xFitMax = 3.6;
 }
 
 tnpFitter::tnpFitter(TH1 *hPass, TH1 *hFail, std::string histname  ) : _useMinos(false),_fixSigmaFtoSigmaP(false) {
@@ -85,20 +85,20 @@ tnpFitter::tnpFitter(TH1 *hPass, TH1 *hFail, std::string histname  ) : _useMinos
   /// MC histos are done between 50-130 to do the convolution properly
   /// but when doing MC fit in 60-120, need to zero bins outside the range
   for( int ib = 0; ib <= hPass->GetXaxis()->GetNbins()+1; ib++ )
-    if(  hPass->GetXaxis()->GetBinCenter(ib) <= 60 || hPass->GetXaxis()->GetBinCenter(ib) >= 120 ) {
+    if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.6 ) {
       hPass->SetBinContent(ib,0);
       hFail->SetBinContent(ib,0);
     }
   
   _work = new RooWorkspace("w") ;
-  _work->factory("x[50,130]");
+  _work->factory("x[2.4,3.6]");
   
   RooDataHist rooPass("hPass","hPass",*_work->var("x"),hPass);
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),hFail);
   _work->import(rooPass) ;
   _work->import(rooFail) ;
-  _xFitMin = 60;
-  _xFitMax = 120;
+  _xFitMin = 2.4;
+  _xFitMax = 3.6;
   
 }
 
@@ -209,8 +209,8 @@ void tnpFitter::fits(bool mcTruth,bool isMC,string title, bool isaddGaus) {
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),*_work->data("hFail"));
   RooAbsReal* chi2Fail  = pdfFail->createChi2(rooFail, Range("fitMassRange"), DataError(RooAbsData::Poisson));
 
-  RooPlot *pPass = _work->var("x")->frame(60,120);
-  RooPlot *pFail = _work->var("x")->frame(60,120);
+  RooPlot *pPass = _work->var("x")->frame(2.4,3.6);
+  RooPlot *pFail = _work->var("x")->frame(2.4,3.6);
   pPass->SetTitle("passing probe");
   pFail->SetTitle("failing probe");
   
@@ -224,7 +224,7 @@ void tnpFitter::fits(bool mcTruth,bool isMC,string title, bool isaddGaus) {
   _work->pdf("pdfFail")->plotOn( pFail, Components("bkgFail"),LineColor(kBlue),LineStyle(kDashed));
   _work->data("hFail") ->plotOn( pFail );
 
-  TCanvas c("c","c",1100,450);
+  TCanvas c("c","c",1200,450);
   c.Divide(3,1);
   TPad *padText = (TPad*)c.GetPad(1);
   textParForCanvas( resPass,resFail,pPass->chiSquare(),pFail->chiSquare(), padText );

@@ -16,6 +16,7 @@ eosUL2016postVFP = '/eos/cms/store/group/phys_egamma/tnpTuples/rasharma/2021-02-
 eosUL2017 = '/eos/cms/store/group/phys_egamma/tnpTuples/tomc/2020-05-20/UL2017/merged/'
 eosUL2018 = '/eos/cms/store/group/phys_egamma/tnpTuples/tomc/2020-05-20/UL2018/merged/'
 #Run3
+eosRun3postbpix = '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/'
 eosRun3 = '/eos/cms/store/group/phys_egamma/ec/nkasarag/EGM_comm/'
 eos2023 = '/eos/cms/store/group/phys_egamma/ec/tnpTuples/Prompt2023/'
 
@@ -164,54 +165,54 @@ Run3 = {
     'data_Run3G' : tnpSample('data_Run3G' , eosRun3 + 'ntuple_Run3_data_2022G_EleID_PhoID/data/EGamma/crab_Egamma2022G_EleID_PhoID/221211_201213/0000/merged.root' , lumi = 2.43),
 }
 
-Run3_preleak = {
-    'DY_madgraph'              : tnpSample('DY_madgraph',
-                                       eosRun3 + 'Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/DYto2E_M-50_NNPDF31_TuneCP5_13p6TeV-powheg-pythia8/crab_Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/231027_151954/0000/merged_Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2.root',
-                                       isMC = True, nEvts =  -1 ),
-#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
-#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
-#                                       isMC = True, nEvts =  -1 ),
-#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
-#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
-#                                       isMC = True, nEvts =  -1 ),
+# Run3_preleak = {
+#     'DY_madgraph'              : tnpSample('DY_madgraph',
+#                                        eosRun3 + 'Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/DYto2E_M-50_NNPDF31_TuneCP5_13p6TeV-powheg-pythia8/crab_Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2/231027_151954/0000/merged_Run3Summer22MiniAODv4-130X_mcRun3_2022_realistic_v5-v2.root',
+#                                        isMC = True, nEvts =  -1 ),
+# #    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+# #                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+# #                                       isMC = True, nEvts =  -1 ),
+# #    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+# #                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+# #                                       isMC = True, nEvts =  -1 ),
 
 
-    'data_Run3B' : tnpSample('data_Run3B' , eosRun3 + 'ntuple_Run3_data_2022B_EleID_PhoID/data/EGamma/crab_Egamma2022B_EleID_PhoID/221012_155735/0000/merged.root' , lumi = 0.086),
-    'data_Run3C' : tnpSample('data_Run3C' , eosRun3 + 'ntuple_Run3_data_2022C_EleID_PhoID/data/EGamma/crab_Egamma2022C_EleID_PhoID/221014_145533/0000/merged.root' , lumi = 4.45),
-    'data_Run3D' : tnpSample('data_Run3D' , eosRun3 + 'ntuple_Run3_data_2022D_EleID_PhoID/data/EGamma/crab_Egamma2022D_EleID_PhoID/221014_145636/0000/merged.root' , lumi = 0.912),
-    'data_Run3BCD' : tnpSample('data_Run3BCD' , eosRun3 + 'Run2022_BCD_ReReco/merged_Run2022_BCD_ReReco_up.root' , lumi = 5.45),
-}
+#     'data_Run3B' : tnpSample('data_Run3B' , eosRun3 + 'ntuple_Run3_data_2022B_EleID_PhoID/data/EGamma/crab_Egamma2022B_EleID_PhoID/221012_155735/0000/merged.root' , lumi = 0.086),
+#     'data_Run3C' : tnpSample('data_Run3C' , eosRun3 + 'ntuple_Run3_data_2022C_EleID_PhoID/data/EGamma/crab_Egamma2022C_EleID_PhoID/221014_145533/0000/merged.root' , lumi = 4.45),
+#     'data_Run3D' : tnpSample('data_Run3D' , eosRun3 + 'ntuple_Run3_data_2022D_EleID_PhoID/data/EGamma/crab_Egamma2022D_EleID_PhoID/221014_145636/0000/merged.root' , lumi = 0.912),
+#     'data_Run3BCD' : tnpSample('data_Run3BCD' , eosRun3 + 'Run2022_BCD_ReReco/merged_Run2022_BCD_ReReco_up.root' , lumi = 5.45),
+# }
 
-Run3_postleak = {
-    'DY_madgraph'              : tnpSample('DY_madgraph',
-                                       eosRun3 + 'Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/DYto2E_M-50_NNPDF31_TuneCP5_13p6TeV-powheg-pythia8/crab_Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/231027_152558/0000/merged_Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2.root',
-                                       isMC = True, nEvts =  -1 ),
-#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
-#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
-#                                       isMC = True, nEvts =  -1 ),
-#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
-#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
-#                                       isMC = True, nEvts =  -1 ),
-
-
-    'data_Run3E' : tnpSample('data_Run3E' , eosRun3 + 'Run2022E-22Sep2023-v1/EGamma/crab_Run2022E-22Sep2023-v1/231027_143318/0000/merged_Run2022E-22Sep2023-v1_up.root' , lumi = 5.62),
-    'data_Run3F' : tnpSample('data_Run3F' , '/eos/cms/store/group/phys_egamma/ec/tnpTuples/rsalvatico/ntuples_Run3/PromptData2022/Run2022F.root' , lumi = 10),
-    'data_Run3G' : tnpSample('data_Run3G' , '/eos/cms/store/group/phys_egamma/ec/tnpTuples/rsalvatico/ntuples_Run3/PromptData2022/Run2022G.root' , lumi = 11.1),
-    'data_Run3EFG' : tnpSample('data_Run3EFG' , '/eos/cms/store/group/phys_egamma/ec/nkasarag/EGM_comm/Run2022_EReReco_FG_PromptReco/merged_Run2022_EReReco_FG_PromptReco_updated.root' , lumi = 26.72),
-}
+# Run3_postleak = {
+#     'DY_madgraph'              : tnpSample('DY_madgraph',
+#                                        eosRun3 + 'Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/DYto2E_M-50_NNPDF31_TuneCP5_13p6TeV-powheg-pythia8/crab_Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2/231027_152558/0000/merged_Run3Summer22EEMiniAODv4-130X_mcRun3_2022_realistic_postEE_v6-v2.root',
+#                                        isMC = True, nEvts =  -1 ),
+# #    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+# #                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+# #                                       isMC = True, nEvts =  -1 ),
+# #    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+# #                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+# #                                       isMC = True, nEvts =  -1 ),
 
 
-Run3_2023_preBPIX = {
-    'DY_madgraph'              : tnpSample('DY_madgraph',
-                                       eos2023 + 'DY_LO_2023preBPIX.root',
-                                       isMC = True, nEvts =  -1 ),
-    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
-                                       eos2023 + 'DY_NLO_2023preBPIX.root',
-                                       isMC = True, nEvts =  -1 ),
+#     'data_Run3E' : tnpSample('data_Run3E' , eosRun3 + 'Run2022E-22Sep2023-v1/EGamma/crab_Run2022E-22Sep2023-v1/231027_143318/0000/merged_Run2022E-22Sep2023-v1_up.root' , lumi = 5.62),
+#     'data_Run3F' : tnpSample('data_Run3F' , '/eos/cms/store/group/phys_egamma/ec/tnpTuples/rsalvatico/ntuples_Run3/PromptData2022/Run2022F.root' , lumi = 10),
+#     'data_Run3G' : tnpSample('data_Run3G' , '/eos/cms/store/group/phys_egamma/ec/tnpTuples/rsalvatico/ntuples_Run3/PromptData2022/Run2022G.root' , lumi = 11.1),
+#     'data_Run3EFG' : tnpSample('data_Run3EFG' , '/eos/cms/store/group/phys_egamma/ec/nkasarag/EGM_comm/Run2022_EReReco_FG_PromptReco/merged_Run2022_EReReco_FG_PromptReco_updated.root' , lumi = 26.72),
+# }
 
 
-    'data_2023' : tnpSample('data_2023' , eos2023 + 'data_2023C.root' , lumi = 18.0),
-}
+# Run3_2023_preBPIX = {
+#     'DY_madgraph'              : tnpSample('DY_madgraph',
+#                                        eos2023 + 'DY_LO_2023preBPIX.root',
+#                                        isMC = True, nEvts =  -1 ),
+#     'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                        eos2023 + 'DY_NLO_2023preBPIX.root',
+#                                        isMC = True, nEvts =  -1 ),
+
+
+#     'data_2023' : tnpSample('data_2023' , eos2023 + 'data_2023C.root' , lumi = 18.0),
+# }
 
 Run3_2023_postBPIX = {
     'DY_madgraph'              : tnpSample('DY_madgraph',
@@ -224,4 +225,109 @@ Run3_2023_postBPIX = {
 
     'data_2023' : tnpSample('data_2023' , eos2023 + 'photonIDpostBPIXntuples/data_2023D.root' , lumi = 9.52),
 }
+Run3PostBpix = {
+    'DY_madgraphpostbpix'              : tnpSample('DY_madgraphpostbpix',
+                                       eosRun3postbpix + '2025-12-13mcdy/2023postBPIX/mc/DYto2L-2Jets_MLL-50_TuneCP5_13p6TeV_amcatnloFXFX-pythia8/crab_2023postBPIX_DY_NLO_postBPIX/251213_145224/0000/merged.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
 
+
+    # 'data_Run3C' : tnpSample('data_Run3C' , eosRun3postbpix + '2025-12-13data/2023/data/EGamma0/crab_2023_Run2023C_0v1/251214_095242/0000/merged.root' , lumi = 18.084440839),
+    'data_Run3D' : tnpSample('data_Run3D' , eos2023 + 'data_2023D.root' , lumi = 9.692101136),
+
+}
+Run3PostBpix1 = {
+    'DY_madgraphpostbpix'              : tnpSample('DY_madgraphpostbpix',
+                                       '/eos/user/b/bbhagyas/CMSSW_11_2_0/src/DYPostbpixmtmtz.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+
+
+    # 'data_Run3C' : tnpSample('data_Run3C' , eosRun3postbpix + '2025-12-13data/2023/data/EGamma0/crab_2023_Run2023C_0v1/251214_095242/0000/merged.root' , lumi = 18.084440839),
+    'data_Run3D' : tnpSample('data_Run3D' , '/eos/user/b/bbhagyas/CMSSW_11_2_0/src/data2023Dmtmtz.root' , lumi = 9.692101136),
+
+}
+Run3PostBpixjpsi = {
+    'JPSI_madgraphpostbpix'              : tnpSample('JPSI_madgraphpostbpix',
+                                       '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2026-05-19parkingmc/2023postBPIX/mc/merged.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+
+
+    # 'data_Run3C' : tnpSample('data_Run3C' , eosRun3postbpix + '2025-12-13data/2023/data/EGamma0/crab_2023_Run2023C_0v1/251214_095242/0000/merged.root' , lumi = 18.084440839),
+    'data_Run3D' : tnpSample('data_Run3D' , '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2026-05-25parkingmc/2023/data/ParkingDoubleElectronLowMass/data2023d.root' , lumi = 9.692101136),
+
+}
+Run3PreBpixjpsi = {
+    'JPSI_madgraphprebpix'              : tnpSample('JPSI_madgraphprebpix',
+                                       '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2026-05-27parkingmcprebpix/2023preBPIX/mc/merged.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+
+
+    # 'data_Run3C' : tnpSample('data_Run3C' , eosRun3postbpix + '2025-12-13data/2023/data/EGamma0/crab_2023_Run2023C_0v1/251214_095242/0000/merged.root' , lumi = 18.084440839),
+    'data_Run3C' : tnpSample('data_Run3C' , '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2026-05-25parkingmc/2023/data/ParkingDoubleElectronLowMass/data2023c.root' , lumi = 18.0),
+
+}
+
+Run3_2023_preBPIX = {
+    'DY_madgraph'              : tnpSample('DY_madgraph',
+                                       '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2023prebpix/DYprebpix.root',
+                                       isMC = True, nEvts =  -1 ),
+    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+                                       eos2023 + 'DY_NLO_2023preBPIX.root',
+                                       isMC = True, nEvts =  -1 ),
+
+
+    'data_2023' : tnpSample('data_2023' , '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2023prebpix/data2023prebpix.root' , lumi = 18.0),
+}
+
+Run3_postleak = {
+    'DY_madgraph'              : tnpSample('DY_madgraph',
+                                       '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2022/postleak/DYpostleak.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+
+
+    'data_Run3E' : tnpSample('data_Run3E' , '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2022/postleak/datapostleak1.root' , lumi = 26.72),
+}
+Run3_preleak = {
+    'DY_madgraph'              : tnpSample('DY_madgraph',
+                                       '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2022/preleak/DYpreleak.root',
+                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnlo'                 : tnpSample('DY_amcatnlo',
+#                                       eosUL2017 + 'DYJetsToLLM50amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+#    'DY_amcatnloext'                 : tnpSample('DY_amcatnloext',
+#                                       eosUL2017 + 'DYJetsToLL_amcatnloFXFX.root',
+#                                       isMC = True, nEvts =  -1 ),
+
+
+    'data_Run3B' : tnpSample('data_Run3B' , '/eos/cms/store/cmst3/group/xee/signalSamples/tnpNTuple/2022/preleak/datapretleak.root' , lumi = 5.45),
+
+}

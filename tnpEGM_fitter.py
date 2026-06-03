@@ -1,4 +1,3 @@
-
 ### python specific import
 import argparse
 import os
@@ -104,16 +103,17 @@ if args.createHists:
         sample =  tnpConf.samplesDef[sampleType]
         if sample is None : return
         if sampleType == args.sample or args.sample == 'all' :
-            print 'creating histogram for sample '
+            print('creating histogram for sample ')
             sample.dump()
-            var = { 'name' : 'pair_mass', 'nbins' : 80, 'min' : 50, 'max': 130 }
-            if sample.mcTruth:
-                var = { 'name' : 'pair_mass', 'nbins' : 80, 'min' : 50, 'max': 130 }
-            tnpHist.makePassFailHistograms( sample, tnpConf.flags[args.flag],tnpConf.flags[args.flag2], tnpBins, var )
+            var = { 'name' : 'pair_mass', 'nbins' : 12, 'min' : 2.4, 'max': 3.6 }
+            # if sample.mcTruth:
+            #     var = { 'name' : 'pair_mass', 'nbins' : 80, 'min' : 50, 'max': 130 }
+            tnpHist.makePassFailHistograms( sample, tnpConf.flags[args.flag], tnpBins, var )
     
-    pool = Pool()
-    pool.map(parallel_hists, tnpConf.samplesDef.keys())
-   # parallel_hists(tnpConf.samplesDef.keys()[0])
+    #pool = Pool()
+    #pool.map(parallel_hists, tnpConf.samplesDef.keys())
+    for k in tnpConf.samplesDef.keys(): parallel_hists(k)
+
     sys.exit(0)
 
 

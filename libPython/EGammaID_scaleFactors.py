@@ -79,7 +79,8 @@ def findMinMax( effis ):
         
     return (mini,maxi)
 
-    
+#xMin = -2.60
+#xMax = +2.60    
 
 def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = 'eta'):
             
@@ -117,14 +118,14 @@ def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = '
     if 'pT' in xAxis or 'pt' in xAxis:
         p1.SetLogx()
         p2.SetLogx()    
-        xMin = 10
-        xMax = 500
+        xMin = 5
+        xMax = 20
     elif 'vtx' in xAxis or 'Vtx' in xAxis or 'PV' in xAxis:
         xMin =  3
         xMax = 42
     elif 'eta' in xAxis or 'Eta' in xAxis:
-        xMin = -2.60
-        xMax = +2.60
+        xMin = -1.5
+        xMax = +1.5
     
     if 'abs' in xAxis or 'Abs' in xAxis:
         xMin = 0.0
@@ -137,8 +138,8 @@ def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = '
 
     sfminmax =  findMinMax( sfList )
     sfMin = sfminmax[0]
-    sfMin = 0.78
-    sfMax = 1.12
+    sfMin = 0.8
+    sfMax = 1.3
 
     for key in sorted(effDataList.keys()):
         grBinsEffData = effUtil.makeTGraphFromList(effDataList[key], 'min', 'max')
@@ -325,8 +326,8 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
     customEtaBining.append( (0.000,0.800))
     customEtaBining.append( (0.800,1.444))
 #    customEtaBining.append( (1.444,1.566))
-    customEtaBining.append( (1.566,2.000))
-    customEtaBining.append( (2.000,2.500))
+    # customEtaBining.append( (1.566,2.000))
+    # customEtaBining.append( (2.000,2.500))
 
 
     pdfout = nameOutBase + '_egammaPlots.pdf'
