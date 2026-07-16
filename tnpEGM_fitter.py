@@ -15,6 +15,7 @@ parser.add_argument('--sample'     , default='all'        , help = 'create histo
 parser.add_argument('--altSig'     , action='store_true'  , help = 'alternate signal model fit')
 parser.add_argument('--addGaus'    , action='store_true'  , help = 'add gaussian to alternate signal model failing probe')
 parser.add_argument('--altBkg'     , action='store_true'  , help = 'alternate background model fit')
+parser.add_argument('--altSigBkg'  , action='store_true'  , help = 'alternate signal and background model fit')
 parser.add_argument('--doPol'     , action='store_true'  , help = 'alternate background model fit- polynomial')
 parser.add_argument('--doFit'      , action='store_true'  , help = 'fit sample (sample should be defined in settings.py)')
 parser.add_argument('--mcSig'      , action='store_true'  , help = 'fit MC nom [to init fit parama]')
@@ -105,13 +106,13 @@ if args.createHists:
         if sampleType == args.sample or args.sample == 'all' :
             print('creating histogram for sample ')
             sample.dump()
-            var = { 'name' : 'pair_mass', 'nbins' : 12, 'min' : 2.4, 'max': 3.6 }
+            var = { 'name' : 'pair_mass', 'nbins' : 40, 'min' : 2.4, 'max': 3.4 }
             # if sample.mcTruth:
             #     var = { 'name' : 'pair_mass', 'nbins' : 80, 'min' : 50, 'max': 130 }
             tnpHist.makePassFailHistograms( sample, tnpConf.flags[args.flag], tnpBins, var )
     
-    #pool = Pool()
-    #pool.map(parallel_hists, tnpConf.samplesDef.keys())
+    # pool = Pool()
+    # pool.map(parallel_hists, tnpConf.samplesDef.keys())
     for k in tnpConf.samplesDef.keys(): parallel_hists(k)
 
     sys.exit(0)
@@ -137,6 +138,7 @@ for s in tnpConf.samplesDef.keys():
     setattr( sample, 'nominalFit', '%s/%s_%s.nominalFit.root' % ( outputDirectory , sample.name, args.flag ) )
     setattr( sample, 'altSigFit' , '%s/%s_%s.altSigFit.root'  % ( outputDirectory , sample.name, args.flag ) )
     setattr( sample, 'altBkgFit' , '%s/%s_%s.altBkgFit.root'  % ( outputDirectory , sample.name, args.flag ) )
+    setattr( sample, 'altSigBkgFit' , '%s/%s_%s.altSigBkgFit.root'  % ( outputDirectory , sample.name, args.flag ) )
 
 
 
@@ -152,15 +154,19 @@ if  args.doFit:
                 tnpRoot.histFitterAltSig(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltSigFit )
             elif args.altSig and args.addGaus:
                 tnpRoot.histFitterAltSig(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltSigFit_addGaus, 1)
-            elif args.altBkg and args.doPol:
-                tnpRoot.histFitterAltBkg(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltBkgFit_pol, 1  )
-            elif args.altBkg and not args.doPol:
-                tnpRoot.histFitterAltBkg(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltBkgFit, 0 )
+            # elif args.altBkg and args.doPol:
+            #     tnpRoot.histFitterAltBkg(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltBkgFit_pol, 1  )
+            elif args.altBkg :
+                tnpRoot.histFitterAltBkg(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltBkgFit )
+            elif args.altSigBkg:
+                tnpRoot.histFitterAltSigBkg(  sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParAltSigBkgFit )
             else:
                 tnpRoot.histFitterNominal( sampleToFit, tnpBins['bins'][ib], tnpConf.tnpParNomFit )
+    # pool = Pool()
+    # pool.map(parallel_fit, range(len(tnpBins['bins'])))
+    #parallel_fit(range(len(tnpBins['bins']))[0])
     pool = Pool()
     pool.map(parallel_fit, range(len(tnpBins['bins'])))
-    #parallel_fit(range(len(tnpBins['bins']))[0])
     args.doPlot = True
      
 ####################################################################
@@ -175,6 +181,9 @@ if  args.doPlot:
     if args.altBkg : 
         fileName = sampleToFit.altBkgFit
         fitType  = 'altBkgFit'
+    if args.altSigBkg : 
+        fileName = sampleToFit.altSigBkgFit
+        fitType  = 'altSigBkgFit'
         
     os.system('hadd -f %s %s' % (fileName, fileName.replace('.root', '-*.root')))
 
@@ -201,6 +210,7 @@ if args.sumUp:
         'dataNominal' : sampleToFit.nominalFit,
         'dataAltSig'  : sampleToFit.altSigFit ,
         'dataAltBkg'  : sampleToFit.altBkgFit ,
+        'dataAltSigBkg'  : sampleToFit.altSigBkgFit ,
         'mcNominal'   : sampleToFit.mcRef.histFile,
         'mcAlt'       : None,
         'tagSel'      : None
@@ -237,7 +247,8 @@ if args.sumUp:
             effis['dataAltBkg' ][0],
             effis['dataAltSig' ][0],
             effis['mcAlt' ][0],
-            effis['tagSel'][0],
+            # effis['tagSel'][0],
+            effis['dataAltSigBkg' ][0],
             )
         print astr
         fOut.write( astr + '\n' )

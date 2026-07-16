@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-
 import sys,os
 from math import sqrt
 import ROOT as rt
@@ -14,6 +12,7 @@ tdrstyle.setTDRStyle()
 
 effiMin = 0.68
 effiMax = 1.07
+
 
 sfMin = 0.78
 sfMax = 1.12
@@ -79,8 +78,7 @@ def findMinMax( effis ):
         
     return (mini,maxi)
 
-#xMin = -2.60
-#xMax = +2.60    
+    
 
 def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = 'eta'):
             
@@ -138,7 +136,7 @@ def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = '
 
     sfminmax =  findMinMax( sfList )
     sfMin = sfminmax[0]
-    sfMin = 0.8
+    sfMin = 0.78
     sfMax = 1.3
 
     for key in sorted(effDataList.keys()):
@@ -244,7 +242,7 @@ def EffiGraph1D(effDataList, effMCList, sfList ,nameout, xAxis = 'pT', yAxis = '
 
     c.Print(nameout)
     listName = nameout.split('/')
-    for iext in ["pdf","C","png"]:
+    for iext in ["pdf","png"]:
         c.SaveAs(nameout.replace('egammaEffi.txt_egammaPlots',listName[-6].replace('tnp','')+'_SFvs'+xAxis+'_'+listName[-3]).replace('pdf',iext))
 
     return listOfTGraph2
@@ -281,7 +279,7 @@ def diagnosticErrorPlot( effgr, ierror, nameout ):
     c2D_Err.Print(nameout)
 
     listName = nameout.split('/')
-    for iext in ["pdf","C","png"]:
+    for iext in ["pdf","png"]:
         c2D_Err.SaveAs(nameout.replace('egammaEffi.txt_egammaPlots',listName[-6].replace('tnp','')+'_SF2D'+'_'+errorNames[ierror]+listName[-3]).replace('pdf',iext))
     
     return h2_sfErrorAbs
@@ -306,7 +304,6 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
         if len(numbers) > 0 and isFloat(numbers[0]):
             etaKey = ( float(numbers[0]), float(numbers[1]) )
             ptKey  = ( float(numbers[2]), min(500,float(numbers[3])) )
-        
             myeff = efficiency(ptKey,etaKey,
                                float(numbers[4]),float(numbers[5]),float(numbers[6] ),float(numbers[7] ),
                                float(numbers[8]),float(numbers[9]),float(numbers[10]),float(numbers[11]) )
@@ -315,9 +312,8 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
             effGraph.addEfficiency(myeff)
 
     fileWithEff.close()
-
 ### massage the numbers a bit
-    effGraph.symmetrizeSystVsEta()
+    # effGraph.symmetrizeSystVsEta()# ----- REMOVING SYMM ETA AS DISCUSSED WITH RICCARDO
     effGraph.combineSyst()
 
     print " ------------------------------- "
@@ -325,24 +321,30 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
     customEtaBining = []
     customEtaBining.append( (0.000,0.800))
     customEtaBining.append( (0.800,1.444))
-#    customEtaBining.append( (1.444,1.566))
-    # customEtaBining.append( (1.566,2.000))
+#    customEtaBining.append( (1.444,1.566)) #gap region
+    customEtaBining.append( (1.566,2.000))
+    customEtaBining.append( (2.000,2.500))
+    #HZZ bins - can be deleted
+    # customEtaBining.append( (0.000,0.500))
+    # customEtaBining.append( (0.500,1.0))    
+    # customEtaBining.append( (1.000,1.5))
+    # customEtaBining.append( (1.5,2.000))
     # customEtaBining.append( (2.000,2.500))
+
 
 
     pdfout = nameOutBase + '_egammaPlots.pdf'
     cDummy = rt.TCanvas()
     cDummy.Print( pdfout + "[" )
 
-
     EffiGraph1D( effGraph.pt_1DGraph_list_customEtaBining(customEtaBining, False ) , #eff Data
                  None, 
                  effGraph.pt_1DGraph_list_customEtaBining(customEtaBining, True ) , #SF
                  pdfout,
                  xAxis = axis[0], yAxis = axis[1] )
-#EffiGraph1D( effGraph.pt_1DGraph_list_customEtaBining(customEtaBining,False) , 
-#             effGraph.pt_1DGraph_list_customEtaBining(customEtaBining,True)   , False, pdfout )
-#    EffiGraph1D( effGraph.eta_1DGraph_list(False), effGraph.eta_1DGraph_list(True), True , pdfout )
+    # EffiGraph1D( effGraph.pt_1DGraph_list_customEtaBining(customEtaBining,False) , 
+    #         effGraph.pt_1DGraph_list_customEtaBining(customEtaBining,True)   , False, pdfout )
+    # EffiGraph1D( effGraph.eta_1DGraph_list(False), effGraph.eta_1DGraph_list(True), True , pdfout )
     listOfSF1D = EffiGraph1D( effGraph.eta_1DGraph_list( typeGR =  0 ) , # eff Data
                               effGraph.eta_1DGraph_list( typeGR = -1 ) , # eff MC
                               effGraph.eta_1DGraph_list( typeGR = +1 ) , # SF
@@ -385,7 +387,7 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
 
     c2D.Print( pdfout )
     listName = pdfout.split('/')
-    for iext in ["pdf","C","png"]:
+    for iext in ["pdf","png"]:
         c2D.SaveAs(pdfout.replace('egammaEffi.txt_egammaPlots',listName[-6].replace('tnp','')+'_SF2D'+'_'+listName[-3]).replace('pdf',iext))
 
     rootout = rt.TFile(nameOutBase + '_EGM2D.root','recreate')

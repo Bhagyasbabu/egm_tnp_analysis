@@ -13,6 +13,9 @@
 /// include pdfs
 #include "RooCBExGaussShape.h"
 #include "RooCMSShape.h"
+#include "RooVoigtian.h"
+#include "RooDCB.h"
+// #include "RooDoubleVoigtian.h"
 
 #include <vector>
 #include <string>
@@ -30,6 +33,7 @@ public:
   ~tnpFitter(void) {if( _work != 0 ) delete _work; }
   void setZLineShapes(TH1 *hZPass, TH1 *hZFail );
   void setWorkspace(std::vector<std::string>, bool isaddGaus=false);
+  void setWorkspaceAnalytic(std::vector<std::string>);
   void setOutputFile(TFile *fOut ) {_fOut = fOut;}
   void fits(bool mcTruth,bool isMC,std::string title = "", bool isaddGaus=false);
   void useMinos(bool minos = true) {_useMinos = minos;}
@@ -60,20 +64,20 @@ tnpFitter::tnpFitter(TFile *filein, std::string histname   ) : _useMinos(false),
   /// MC histos are done between 50-130 to do the convolution properly
   /// but when doing MC fit in 60-120, need to zero bins outside the range
   for( int ib = 0; ib <= hPass->GetXaxis()->GetNbins()+1; ib++ )
-   if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.6 ) {
+   if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.4 ) {
      hPass->SetBinContent(ib,0);
      hFail->SetBinContent(ib,0);
    }
   
   _work = new RooWorkspace("w") ;
-  _work->factory("x[2.4,3.6]");
+  _work->factory("x[2.4,3.4]");
 
   RooDataHist rooPass("hPass","hPass",*_work->var("x"),hPass);
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),hFail);
   _work->import(rooPass) ;
   _work->import(rooFail) ;
   _xFitMin = 2.4;
-  _xFitMax = 3.6;
+  _xFitMax = 3.4;
 }
 
 tnpFitter::tnpFitter(TH1 *hPass, TH1 *hFail, std::string histname  ) : _useMinos(false),_fixSigmaFtoSigmaP(false) {
@@ -85,20 +89,20 @@ tnpFitter::tnpFitter(TH1 *hPass, TH1 *hFail, std::string histname  ) : _useMinos
   /// MC histos are done between 50-130 to do the convolution properly
   /// but when doing MC fit in 60-120, need to zero bins outside the range
   for( int ib = 0; ib <= hPass->GetXaxis()->GetNbins()+1; ib++ )
-    if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.6 ) {
+    if(  hPass->GetXaxis()->GetBinCenter(ib) <= 2.4 || hPass->GetXaxis()->GetBinCenter(ib) >= 3.4 ) {
       hPass->SetBinContent(ib,0);
       hFail->SetBinContent(ib,0);
     }
   
   _work = new RooWorkspace("w") ;
-  _work->factory("x[2.4,3.6]");
+  _work->factory("x[2.4,3.4]");
   
   RooDataHist rooPass("hPass","hPass",*_work->var("x"),hPass);
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),hFail);
   _work->import(rooPass) ;
   _work->import(rooFail) ;
   _xFitMin = 2.4;
-  _xFitMax = 3.6;
+  _xFitMax = 3.4;
   
 }
 
@@ -107,7 +111,8 @@ void tnpFitter::setZLineShapes(TH1 *hZPass, TH1 *hZFail ) {
   RooDataHist rooPass("hGenZPass","hGenZPass",*_work->var("x"),hZPass);
   RooDataHist rooFail("hGenZFail","hGenZFail",*_work->var("x"),hZFail);
   _work->import(rooPass) ;
-  _work->import(rooFail) ;  
+  _work->import(rooFail) ; 
+  
 }
 
 void tnpFitter::setWorkspace(std::vector<std::string> workspace, bool isaddGaus) {
@@ -116,8 +121,8 @@ void tnpFitter::setWorkspace(std::vector<std::string> workspace, bool isaddGaus)
   }
 
   _work->var("x")->setBins(_nBins, "cache");
-  _work->factory("HistPdf::sigPhysPass(x,hGenZPass,3)");
-  _work->factory("HistPdf::sigPhysFail(x,hGenZFail,3)");
+  _work->factory("HistPdf::sigPhysPass(x,hGenZPass,2)");
+  _work->factory("HistPdf::sigPhysFail(x,hGenZFail,2)");
   _work->factory("FCONV::sigPass(x, sigPhysPass , sigResPass)");
   _work->factory("FCONV::sigFail(x, sigPhysFail , sigResFail)");
   _work->factory(TString::Format("nSigP[%f,0.5,%f]",_nTotP*0.9,_nTotP*1.5));
@@ -139,7 +144,19 @@ void tnpFitter::setWorkspace(std::vector<std::string> workspace, bool isaddGaus)
   }
   _work->Print();			         
 }
-
+void tnpFitter::setWorkspaceAnalytic(std::vector<std::string> workspace) {
+  for( unsigned icom = 0; icom < workspace.size(); ++icom ) {
+    _work->factory(workspace[icom].c_str());
+  }
+  // sigPass and sigFail already defined analytically above — just build the total PDFs
+  _work->factory(TString::Format("nSigP[%f, 1.0, %f]", _nTotP*0.7, _nTotP*2.0));
+  _work->factory(TString::Format("nBkgP[%f, 1.0, %f]", _nTotP*0.3, _nTotP*2.0));
+  _work->factory(TString::Format("nSigF[%f, 1.0, %f]", _nTotF*0.5, _nTotF*2.0));
+  _work->factory(TString::Format("nBkgF[%f, 1.0, %f]", _nTotF*0.5, _nTotF*2.0));
+  _work->factory("SUM::pdfPass(nSigP*sigPass, nBkgP*bkgPass)");
+  _work->factory("SUM::pdfFail(nSigF*sigFail, nBkgF*bkgFail)");
+  _work->Print();
+}
 void tnpFitter::fits(bool mcTruth,bool isMC,string title, bool isaddGaus) {
 
   cout << " title : " << title << endl;
@@ -209,8 +226,8 @@ void tnpFitter::fits(bool mcTruth,bool isMC,string title, bool isaddGaus) {
   RooDataHist rooFail("hFail","hFail",*_work->var("x"),*_work->data("hFail"));
   RooAbsReal* chi2Fail  = pdfFail->createChi2(rooFail, Range("fitMassRange"), DataError(RooAbsData::Poisson));
 
-  RooPlot *pPass = _work->var("x")->frame(2.4,3.6);
-  RooPlot *pFail = _work->var("x")->frame(2.4,3.6);
+  RooPlot *pPass = _work->var("x")->frame(2.4,3.4);
+  RooPlot *pFail = _work->var("x")->frame(2.4,3.4);
   pPass->SetTitle("passing probe");
   pFail->SetTitle("failing probe");
   

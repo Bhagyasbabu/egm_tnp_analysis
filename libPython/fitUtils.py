@@ -2,6 +2,8 @@ import ROOT as rt
 rt.gROOT.LoadMacro('./libCpp/histFitter.C+')
 rt.gROOT.LoadMacro('./libCpp/RooCBExGaussShape.cc+')
 rt.gROOT.LoadMacro('./libCpp/RooCMSShape.cc+')
+rt.gROOT.LoadMacro('./libCpp/RooDCB.cc+')
+# rt.gROOT.LoadMacro('./libCpp/RooDoubleVoigtian.cc+')
 rt.gROOT.SetBatch(1)
 
 from ROOT import tnpFitter
@@ -37,6 +39,7 @@ def createWorkspaceForAltSig( sample, tnpBin, tnpWorkspaceParam ):
 
     if sample.isMC:
         return tnpWorkspaceParam
+    
 
     
     fileref = sample.mcRef.altSigFit
@@ -84,8 +87,64 @@ def createWorkspaceForAltSig( sample, tnpBin, tnpWorkspaceParam ):
 def histFitterNominal( sample, tnpBin, tnpWorkspaceParam ):
         
     tnpWorkspaceFunc = [
-        "Gaussian::sigResPass(x,meanP,sigmaP)",
-        "Gaussian::sigResFail(x,meanF,sigmaF)",
+        # "Gaussian::sigPass(x,meanP,sigmaP)",
+        # "Gaussian::sigFail(x,meanF,sigmaF)",
+        # "Voigtian::sigPass(x,meanP,widthP,sigmaP)",
+
+        # "Voigtian::sigFail(x,meanF,widthF,sigmaF)",
+        "RooCBShape::sigPass(x, meanP, sigmaP, alphaP, nP)",
+        "RooCBShape::sigFail(x, meanF, sigmaF, alphaF, nF)",
+        # "RooDoubleCBShape::sigPass("
+        # "x,"
+        # "meanP,"
+        # "sigmaP,"
+        # "alphaLP,"
+        # "nLP,"
+        # "alphaRP,"
+        # "nRP"
+        # ")",
+        
+        # "RooDoubleCBShape::sigFail("
+        # "x,"
+        # "meanF,"
+        # "sigmaF,"
+        # "alphaLF,"
+        # "nLF,"
+        # "alphaRF,"
+        # "nRF"
+        # ")",
+        # "RooDoubleVoigtian::sigResPass("
+        # "x,"
+        # "meanP,"
+        # "sigmaP1,"
+        # "widthP1,"
+        # "sigmaP2,"
+        # "widthP2,"
+        # "fracP"
+        # ")",
+        
+        # "RooDoubleVoigtian::sigResFail("
+        # "x,"
+        # "meanF,"
+        # "sigmaF1,"
+        # "widthF1,"
+        # "sigmaF2,"
+        # "widthF2,"
+        # "fracF"
+        # ")",
+        # "tailLeft[1]",
+        # "RooCBExGaussShape::sigResPass(x,meanP,expr('sqrt(sigmaP*sigmaP+sosP*sosP)',{sigmaP,sosP}),alphaP,nP, expr('sqrt(sigmaP_2*sigmaP_2+sosP*sosP)',{sigmaP_2,sosP}),tailLeft)",
+        # "RooCBExGaussShape::sigResFail(x,meanF,expr('sqrt(sigmaF*sigmaF+sosF*sosF)',{sigmaF,sosF}),alphaF,nF, expr('sqrt(sigmaF_2*sigmaF_2+sosF*sosF)',{sigmaF_2,sosF}),tailLeft)",
+        #  # PASS
+        # "Gaussian::g1Pass(x,meanP,sigmaP)",
+        # "Gaussian::g2Pass(x,meanP,sigmaP2)",
+        # "SUM::sigResPass(fracP*g1Pass,g2Pass)",
+    
+        # # FAIL
+        # "Gaussian::g1Fail(x,meanF,sigmaF)",
+        # "Gaussian::g2Fail(x,meanF,sigmaF2)",
+        # "SUM::sigResFail(fracF*g1Fail,g2Fail)",
+
         "RooCMSShape::bkgPass(x, acmsP, betaP, gammaP, peakP)",
         "RooCMSShape::bkgFail(x, acmsF, betaF, gammaF, peakF)",
         ]
@@ -95,11 +154,11 @@ def histFitterNominal( sample, tnpBin, tnpWorkspaceParam ):
     tnpWorkspace.extend(tnpWorkspaceFunc)
     
     ## init fitter
-    print sample.histFile
     infile = rt.TFile( sample.histFile, "read")
     hP = infile.Get('%s_Pass' % tnpBin['name'] )
     hF = infile.Get('%s_Fail' % tnpBin['name'] )
-    print hP.GetEntries()
+    print "Pass integral:", hP.Integral()
+    print "Pass max bin center:", hP.GetXaxis().GetBinCenter(hP.GetMaximumBin())
     fitter = tnpFitter( hP, hF, tnpBin['name'] )
     infile.Close()
 
@@ -108,24 +167,28 @@ def histFitterNominal( sample, tnpBin, tnpWorkspaceParam ):
     rootpath = sample.nominalFit.replace('.root', '-%s.root' % tnpBin['name'])
     rootfile = rt.TFile(rootpath,'update')
     fitter.setOutputFile( rootfile )
+   
     
     ## generated Z LineShape
     ## for high pT change the failing spectra to any probe to get statistics
-    fileTruth  = rt.TFile(sample.mcRef.histFile,'read')
-    histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
-    histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
-    if ptMin( tnpBin ) > minPtForSwitch: 
-        histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
-#        fitter.fixSigmaFtoSigmaP()
-    fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
+#     fileTruth  = rt.TFile(sample.mcRef.histFile,'read')
+#     histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
+#     histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
+#     # histZLineShapeP.Smooth()
+#     # histZLineShapeF.Smooth()
+#     if ptMin( tnpBin ) > minPtForSwitch: 
+#         histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
+# #        fitter.fixSigmaFtoSigmaP()
+#     fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
 
-    fileTruth.Close()
+#     fileTruth.Close()
 
     ### set workspace
     workspace = rt.vector("string")()
     for iw in tnpWorkspace:
         workspace.push_back(iw)
-    fitter.setWorkspace( workspace )
+    # fitter.setWorkspace( workspace )
+    fitter.setWorkspaceAnalytic( workspace ) 
 
     title = tnpBin['title'].replace(';',' - ')
     title = title.replace('probe_sc_eta','#eta_{SC}')
@@ -140,9 +203,13 @@ def histFitterNominal( sample, tnpBin, tnpWorkspaceParam ):
 #############################################################
 def histFitterAltSig( sample, tnpBin, tnpWorkspaceParam, isaddGaus=0 ):
 
-    tnpWorkspacePar = createWorkspaceForAltSig( sample,  tnpBin, tnpWorkspaceParam )
+    # tnpWorkspacePar = createWorkspaceForAltSig( sample,  tnpBin, tnpWorkspaceParam )
+    tnpWorkspacePar = list(tnpWorkspaceParam)
 
     tnpWorkspaceFunc = [
+
+        # "Gaussian::sigResPass(x,meanP,sigmaP)",
+        # "Gaussian::sigResFail(x,meanF,sigmaF)",
         "tailLeft[1]",
         "RooCBExGaussShape::sigResPass(x,meanP,expr('sqrt(sigmaP*sigmaP+sosP*sosP)',{sigmaP,sosP}),alphaP,nP, expr('sqrt(sigmaP_2*sigmaP_2+sosP*sosP)',{sigmaP_2,sosP}),tailLeft)",
         "RooCBExGaussShape::sigResFail(x,meanF,expr('sqrt(sigmaF*sigmaF+sosF*sosF)',{sigmaF,sosF}),alphaF,nF, expr('sqrt(sigmaF_2*sigmaF_2+sosF*sosF)',{sigmaF_2,sosF}),tailLeft)",
@@ -176,7 +243,15 @@ def histFitterAltSig( sample, tnpBin, tnpWorkspaceParam, isaddGaus=0 ):
     fitter.setOutputFile( rootfile )
     
     ## generated Z LineShape
-    fileTruth = rt.TFile('etc/inputs/ZeeGenLevel.root','read')
+#     fileTruth = rt.TFile(sample.mcRef.histFile,'read')
+#     histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
+#     histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
+#     if ptMin( tnpBin ) > minPtForSwitch: 
+#         histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
+# #        fitter.fixSigmaFtoSigmaP()
+#     fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
+#     fileTruth.Close()
+    fileTruth = rt.TFile('etc/inputs/JpsiGenLevel.root','read')
     histZLineShape = fileTruth.Get('Mass')
     fitter.setZLineShapes(histZLineShape,histZLineShape)
     fileTruth.Close()
@@ -199,33 +274,29 @@ def histFitterAltSig( sample, tnpBin, tnpWorkspaceParam, isaddGaus=0 ):
 #############################################################
 ########## alternate background fitter
 #############################################################
-def histFitterAltBkg( sample, tnpBin, tnpWorkspaceParam, isPol=0 ):
+def histFitterAltBkg( sample, tnpBin, tnpWorkspaceParam ):
 
+    tnpWorkspaceFunc = [
+        # "Gaussian::sigPass(x,meanP,sigmaP)",
+        # "Gaussian::sigFail(x,meanF,sigmaF)",
+        # "Gaussian::sigPass1(x, meanP, sigmaP)",
+        # "Gaussian::sigPass2(x, meanP, sigmaP2P)",        # wider component
+        # "SUM::sigPass(fracPsigPass1, sigPass2)",
+        # "Gaussian::sigFail1(x, meanF, sigmaF)",
+        # "Gaussian::sigFail2(x, meanF, sigmaF2F)",
+        # "SUM::sigFail(fracFsigFail1, sigFail2)",
+        "Voigtian::sigPass(x, meanP, widthP, sigmaP)",
+        "Voigtian::sigFail(x, meanF, widthF, sigmaF)",
+        "Chebychev::bkgPass(x, {c0P, c1P})",   # 2nd order polynomial
+        "Chebychev::bkgFail(x, {c0F, c1F})",
+        # "Exponential::bkgPass(x, alphaP)",
+        # "Exponential::bkgFail(x, alphaF)",
+        ]
 
-    if isPol==0:
-        tnpWorkspaceFunc = [
-            "Gaussian::sigResPass(x,meanP,sigmaP)",
-            "Gaussian::sigResFail(x,meanF,sigmaF)",
-            "Exponential::bkgPass(x, alphaP)",
-            "Exponential::bkgFail(x, alphaF)",
-              ]
-        print  tnpWorkspaceFunc
-#    #Add gaussian shoulder for bins at lowPt
-    elif isPol==1:
-    	tnpWorkspaceFunc = [
-      	 	 "Gaussian::sigResPass(x,meanP,sigmaP)",
-       		 "Gaussian::sigResFail(x,meanF,sigmaF)",
-   	         "Chebychev::bkgPass(x,{a1_P,a2_P,a3_P,a4_P})",
-   	         "Chebychev::bkgFail(x, {a1_F,a2_F,a3_F,a4_F})",
-              ]
-
-        print  tnpWorkspaceFunc
     tnpWorkspace = []
-  
     tnpWorkspace.extend(tnpWorkspaceParam)
     tnpWorkspace.extend(tnpWorkspaceFunc)
-
-          
+            
     ## init fitter
     infile = rt.TFile(sample.histFile,'read')
     hP = infile.Get('%s_Pass' % tnpBin['name'] )
@@ -241,20 +312,21 @@ def histFitterAltBkg( sample, tnpBin, tnpWorkspaceParam, isPol=0 ):
 
     ## generated Z LineShape
     ## for high pT change the failing spectra to any probe to get statistics
-    fileTruth = rt.TFile(sample.mcRef.histFile,'read')
-    histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
-    histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
-    if ptMin( tnpBin ) > minPtForSwitch: 
-        histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
-#        fitter.fixSigmaFtoSigmaP()
-    fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
-    fileTruth.Close()
+#     fileTruth = rt.TFile(sample.mcRef.histFile,'read')
+#     histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
+#     histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
+#     if ptMin( tnpBin ) > minPtForSwitch: 
+#         histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
+# #        fitter.fixSigmaFtoSigmaP()
+#     fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
+#     fileTruth.Close()
 
     ### set workspace
     workspace = rt.vector("string")()
     for iw in tnpWorkspace:
         workspace.push_back(iw)
-    fitter.setWorkspace( workspace )
+    # fitter.setWorkspace( workspace )
+    fitter.setWorkspaceAnalytic( workspace )
 
     title = tnpBin['title'].replace(';',' - ')
     title = title.replace('probe_sc_eta','#eta_{SC}')
@@ -263,3 +335,59 @@ def histFitterAltBkg( sample, tnpBin, tnpWorkspaceParam, isPol=0 ):
     rootfile.Close()
 
 
+#############################################################
+########## alternate signal+background fitter
+#############################################################
+def histFitterAltSigBkg( sample, tnpBin, tnpWorkspaceParam):
+
+    tnpWorkspaceFunc = [
+        # "tailLeft[1]",
+        # "RooCBExGaussShape::sigPass(x,meanP,expr('sqrt(sigmaP*sigmaP+sosP*sosP)',{sigmaP,sosP}),alphaP,nP, expr('sqrt(sigmaP_2*sigmaP_2+sosP*sosP)',{sigmaP_2,sosP}),tailLeft)",
+        # "RooCBExGaussShape::sigFail(x,meanF,expr('sqrt(sigmaF*sigmaF+sosF*sosF)',{sigmaF,sosF}),alphaF,nF, expr('sqrt(sigmaF_2*sigmaF_2+sosF*sosF)',{sigmaF_2,sosF}),tailLeft)",
+        "RooCBShape::sigPass(x, meanP, sigmaP, alphaP, nP)",
+        "RooCBShape::sigFail(x, meanF, sigmaF, alphaF, nF)",
+        "Exponential::bkgPass(x, alphaP_2)",
+        "Exponential::bkgFail(x, alphaF_2)",
+        ]
+
+    tnpWorkspace = []
+    tnpWorkspace.extend(tnpWorkspaceParam)
+    tnpWorkspace.extend(tnpWorkspaceFunc)
+            
+    ## init fitter
+    infile = rt.TFile(sample.histFile,'read')
+    hP = infile.Get('%s_Pass' % tnpBin['name'] )
+    hF = infile.Get('%s_Fail' % tnpBin['name'] )
+    fitter = tnpFitter( hP, hF, tnpBin['name'] )
+    infile.Close()
+    
+    ## setup
+    rootpath = sample.altSigBkgFit.replace('.root', '-%s.root' % tnpBin['name'])
+    rootfile = rt.TFile(rootpath,'update')
+    fitter.setOutputFile( rootfile )
+#    fitter.setFitRange(65,115)
+
+
+    ## generated Z LineShape
+    ## for high pT change the failing spectra to any probe to get statistics
+#     fileTruth = rt.TFile(sample.mcRef.histFile,'read')
+#     histZLineShapeP = fileTruth.Get('%s_Pass'%tnpBin['name'])
+#     histZLineShapeF = fileTruth.Get('%s_Fail'%tnpBin['name'])
+#     if ptMin( tnpBin ) > minPtForSwitch: 
+#         histZLineShapeF = fileTruth.Get('%s_Pass'%tnpBin['name'])
+# #        fitter.fixSigmaFtoSigmaP()
+#     fitter.setZLineShapes(histZLineShapeP,histZLineShapeF)
+#     fileTruth.Close()
+
+    ### set workspace
+    workspace = rt.vector("string")()
+    for iw in tnpWorkspace:
+        workspace.push_back(iw)
+    # fitter.setWorkspace( workspace )
+    fitter.setWorkspaceAnalytic( workspace )
+
+    title = tnpBin['title'].replace(';',' - ')
+    title = title.replace('probe_sc_eta','#eta_{SC}')
+    title = title.replace('probe_Ele_pt','p_{T}')
+    fitter.fits(sample.mcTruth,sample.isMC,title)
+    rootfile.Close()

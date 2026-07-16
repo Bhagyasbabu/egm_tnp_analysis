@@ -31,8 +31,8 @@ def makePassFailHistograms( sample, flag, bindef, var ):
         hFail[ib].Sumw2()
     
         cuts = bindef['bins'][ib]['cut']
-        # if sample.mcTruth :
-        #     cuts = '%s && mcTrue==1' % cuts
+        if sample.mcTruth :
+            cuts = '%s && mcTrue==1' % cuts
         if not sample.cut is None :
             cuts = '%s && %s' % (cuts,sample.cut)
 
@@ -109,10 +109,10 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         #bin1 = 1
         #bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 3
-        bin2 = 70
+        bin1 = 5
+        bin2 = 30
         eP = -1.
-        eF = -1.                      
+        eF = -1.
         nP = hP.IntegralAndError(bin1,bin2,ctypes.c_double(eP))
         nF = hF.IntegralAndError(bin1,bin2,ctypes.c_double(eF))
 
@@ -126,8 +126,8 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
       #  bin1 = 1
       #  bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 3
-        bin2 = 70
+        bin1 = 5
+        bin2 = 30
         eP = -1.
         eF = -1.
         nP = hP.IntegralAndError(bin1,bin2,ctypes.c_double(eP))
@@ -143,7 +143,7 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         #bin1 = 1
         #bin2 = hP.GetXaxis().GetNbins()
-        bin1 = 3
+        bin1 = 11
         bin2 = 70
         eP = -1.
         eF = -1.
@@ -226,6 +226,33 @@ def getAllEffi( info, bindef ):
         rootfile.Close()
 
         effis['dataAltBkg'] = computeEffi(nP,nF,eP,eF)
+    
     else:
         effis['dataAltBkg'] = [-1,-1]
+    
+    if not info['dataAltSigBkg'] is None and os.path.isfile(info['dataAltSigBkg']) :
+        rootfile = rt.TFile( info['dataAltSigBkg'], 'read' )
+        from ROOT import RooFit,RooFitResult
+        fitresP = rootfile.Get( '%s_resP' % bindef['name']  )
+        fitresF = rootfile.Get( '%s_resF' % bindef['name'] )
+
+        nP = fitresP.floatParsFinal().find('nSigP').getVal()
+        nF = fitresF.floatParsFinal().find('nSigF').getVal()
+        eP = fitresP.floatParsFinal().find('nSigP').getError()
+        eF = fitresF.floatParsFinal().find('nSigF').getError()
+        rootfile.Close()
+
+        rootfile = rt.TFile( info['data'], 'read' )
+        hP = rootfile.Get('%s_Pass'%bindef['name'])
+        hF = rootfile.Get('%s_Fail'%bindef['name'])
+
+        # if eP > math.sqrt(hP.Integral()) : eP = math.sqrt(hP.Integral())
+        # if eF > math.sqrt(hF.Integral()) : eF = math.sqrt(hF.Integral())
+        rootfile.Close()
+
+        effis['dataAltSigBkg'] = computeEffi(nP,nF,eP,eF)
+
+    else:
+        effis['dataAltSigBkg'] = [-1,-1]
+        
     return effis
